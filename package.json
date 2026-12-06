@@ -1,0 +1,9 @@
+{
+  "name": "equity-vs-salary",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test calc.test.js",
+    "dev": "npx serve@14 ."
+  }
+}

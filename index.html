@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Equity vs Salary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@800&family=Red+Hat+Text:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page">
+
+    <header class="site-header">
+      <h1 id="headline" class="headline">Loading&hellip;</h1>
+      <p id="summary" class="summary-line"></p>
+    </header>
+
+    <main class="main-layout">
+
+      <aside class="inputs-panel">
+        <form id="form" autocomplete="off" novalidate>
+
+          <fieldset>
+            <legend>Your situation</legend>
+
+            <label for="market">
+              Market rate without equity
+              <span class="unit">£k / year</span>
+            </label>
+            <input type="number" id="market" name="market"
+              min="20" max="1000" step="1" value="150">
+
+            <label for="start">
+              Starting base
+              <span class="unit">£k / year</span>
+            </label>
+            <input type="number" id="start" name="start"
+              min="0" max="999" step="1" value="75">
+
+            <label for="stepUp">
+              Base after step-up
+              <span class="unit">£k / year</span>
+            </label>
+            <input type="number" id="stepUp" name="stepUp"
+              min="0" max="999" step="1" value="90">
+
+            <label for="stepUpYears">
+              Step-up after
+              <span class="unit">years</span>
+            </label>
+            <input type="number" id="stepUpYears" name="stepUpYears"
+              min="0" max="10" step="0.5" value="2">
+
+            <label for="vestYears">
+              Vesting period
+              <span class="unit">years</span>
+            </label>
+            <input type="number" id="vestYears" name="vestYears"
+              min="0.5" max="10" step="0.5" value="4">
+          </fieldset>
+
+          <fieldset>
+            <legend>The equity offer</legend>
+
+            <label for="equity">
+              Equity offered
+              <span class="unit">%</span>
+            </label>
+            <input type="number" id="equity" name="equity"
+              min="0.01" max="100" step="0.01" value="1">
+
+            <label for="targetExit">
+              Company target exit
+              <span class="unit">£m</span>
+            </label>
+            <input type="number" id="targetExit" name="targetExit"
+              min="0.1" max="10000" step="0.1" value="250">
+
+            <label for="realisticExit">
+              Realistic exit
+              <span class="unit">£m</span>
+            </label>
+            <input type="number" id="realisticExit" name="realisticExit"
+              min="0.1" max="10000" step="0.1" value="30">
+
+            <label for="chance">
+              Chance of any exit
+              <span class="unit">%</span>
+            </label>
+            <input type="number" id="chance" name="chance"
+              min="1" max="99" step="1" value="25">
+          </fieldset>
+
+          <button type="button" id="resetBtn" class="btn-reset">Reset to defaults</button>
+        </form>
+      </aside>
+
+      <section class="results-panel">
+
+        <div id="keyFigures" class="key-figures"></div>
+
+        <div class="chart-wrapper">
+          <svg id="chart" aria-hidden="true"></svg>
+        </div>
+
+        <div class="ladder-section">
+          <h2 class="section-heading">Counter offer ladder</h2>
+          <div id="ladderWrap" class="table-scroll">
+            <table id="ladderTable">
+              <thead>
+                <tr>
+                  <th>Base</th>
+                  <th>Salary given up</th>
+                  <th>Equity needed to cover it</th>
+                </tr>
+              </thead>
+              <tbody id="ladderBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="para-section">
+          <h2 class="section-heading">The case in one paragraph</h2>
+          <div class="para-box">
+            <p id="caseText"></p>
+            <button type="button" id="copyBtn" class="btn-copy">Copy</button>
+          </div>
+        </div>
+
+        <p class="method-note">
+          Figures are gross and undiscounted. EMI gains are usually taxed less than salary, which favours equity; the cash arrives years later, which counts against it. Exit value and odds are assumptions, not forecasts. Not financial advice.
+        </p>
+
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
