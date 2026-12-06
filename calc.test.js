@@ -90,3 +90,64 @@ test('formatOdds', () => {
   assert.equal(formatOdds(0.5),     'Never');
   assert.equal(formatOdds(Infinity),'Never');
 });
+
+// --- schedule-based calculate() ---
+
+test('schedule: 75@0,90@2 gives sacrifice £270k, implied £27m', () => {
+  const r = calculate({
+    market: 150, vestYears: 4, equity: 1, targetExit: 250, realisticExit: 30, chance: 25,
+    schedule: [{ base: 75, startYear: 0 }, { base: 90, startYear: 2 }],
+  });
+  assert.ok(!r.error,                             `unexpected error: ${r.error}`);
+  assert.ok(near(r.sacrifice, 270),               `sacrifice: ${r.sacrifice}`);
+  assert.ok(near(r.impliedValuation, 27000, 1),   `impliedValuation: ${r.impliedValuation}`);
+});
+
+test('schedule: new defaults 90@0,95@0.5 give sacrifice £222.5k, implied £22.25m', () => {
+  // Stage 0: (150-90)*0.5=30, Stage 1: (150-95)*3.5=192.5 -> 222.5k; implied=222.5/0.01=22250k
+  const r = calculate({
+    market: 150, vestYears: 4, equity: 1, targetExit: 250, realisticExit: 30, chance: 25,
+    schedule: [{ base: 90, startYear: 0 }, { base: 95, startYear: 0.5 }],
+  });
+  assert.ok(!r.error,                             `unexpected error: ${r.error}`);
+  assert.ok(near(r.sacrifice, 222.5),             `sacrifice: ${r.sacrifice}`);
+  assert.ok(near(r.impliedValuation, 22250, 1),   `impliedValuation: ${r.impliedValuation}`);
+});
+
+test('schedule: three stages', () => {
+  // Stage 0: (150-75)*2=150, Stage 1: (150-90)*1=60, Stage 2: (150-110)*1=40 -> 250k
+  const r = calculate({
+    market: 150, vestYears: 4, equity: 1, targetExit: 250, realisticExit: 30, chance: 25,
+    schedule: [{ base: 75, startYear: 0 }, { base: 90, startYear: 2 }, { base: 110, startYear: 3 }],
+  });
+  assert.ok(near(r.sacrifice, 250),               `sacrifice: ${r.sacrifice}`);
+  assert.ok(near(r.impliedValuation, 25000, 1),   `impliedValuation: ${r.impliedValuation}`);
+});
+
+test('schedule: stage after vesting contributes nothing', () => {
+  // Stage 2 starts at year 5, vest=4 -> Stage 1 clips to [2,4]; Stage 2 is after vesting
+  const r = calculate({
+    market: 150, vestYears: 4, equity: 1, targetExit: 250, realisticExit: 30, chance: 25,
+    schedule: [{ base: 75, startYear: 0 }, { base: 90, startYear: 2 }, { base: 120, startYear: 5 }],
+  });
+  assert.ok(near(r.sacrifice, 270),               `sacrifice: ${r.sacrifice}`);
+  assert.ok(r.breakdown[2].afterVesting,          'stage 3 should be marked afterVesting');
+});
+
+test('schedule: stage base above market rate gives zero sacrifice for that period', () => {
+  // Stage 1: (150-75)*2=150, Stage 2: max(0, 150-160)*2=0 -> 150k
+  const r = calculate({
+    market: 150, vestYears: 4, equity: 1, targetExit: 250, realisticExit: 30, chance: 25,
+    schedule: [{ base: 75, startYear: 0 }, { base: 160, startYear: 2 }],
+  });
+  assert.ok(near(r.sacrifice, 150),               `sacrifice: ${r.sacrifice}`);
+});
+
+test('schedule: non-increasing start years returns validation error', () => {
+  const r = calculate({
+    market: 150, vestYears: 4, equity: 1, targetExit: 250, realisticExit: 30, chance: 25,
+    schedule: [{ base: 75, startYear: 0 }, { base: 90, startYear: 0 }],
+  });
+  assert.ok(r.error,                              `expected an error, got: ${JSON.stringify(r)}`);
+  assert.ok(typeof r.error === 'string');
+});

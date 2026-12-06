@@ -33,26 +33,12 @@
             <input type="number" id="market" name="market"
               min="20" max="1000" step="1" value="150">
 
-            <label for="start">
-              Starting base
-              <span class="unit">£k / year</span>
-            </label>
-            <input type="number" id="start" name="start"
-              min="0" max="999" step="1" value="75">
-
-            <label for="stepUp">
-              Base after step-up
-              <span class="unit">£k / year</span>
-            </label>
-            <input type="number" id="stepUp" name="stepUp"
-              min="0" max="999" step="1" value="90">
-
-            <label for="stepUpYears">
-              Step-up after
-              <span class="unit">years</span>
-            </label>
-            <input type="number" id="stepUpYears" name="stepUpYears"
-              min="0" max="10" step="0.5" value="2">
+            <div class="schedule-label">
+              Salary schedule
+              <span class="unit">up to 5 stages</span>
+            </div>
+            <div id="scheduleContainer" class="schedule-container"></div>
+            <div id="scheduleError" class="schedule-error" aria-live="polite"></div>
 
             <label for="vestYears">
               Vesting period
@@ -102,17 +88,22 @@
 
         <div id="keyFigures" class="key-figures"></div>
 
+        <div class="breakdown-section">
+          <div id="breakdownWrap"></div>
+        </div>
+
         <div class="chart-wrapper">
           <svg id="chart" aria-hidden="true"></svg>
         </div>
 
         <div class="ladder-section">
           <h2 class="section-heading">Counter offer ladder</h2>
+          <p class="ladder-note">Flat base for the whole vesting period.</p>
           <div id="ladderWrap" class="table-scroll">
             <table id="ladderTable">
               <thead>
                 <tr>
-                  <th>Base</th>
+                  <th>Scenario</th>
                   <th>Salary given up</th>
                   <th>Equity needed to cover it</th>
                 </tr>
