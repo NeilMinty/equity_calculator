@@ -210,14 +210,14 @@ function render(inputs) {
   if (r.sacrifice <= 0) {
     summary.textContent = '';
   } else {
-    const coverWord = r.shortfall >= 0 ? 'covers it' : 'falls short';
-    const coverAmt  = formatMoney(Math.abs(r.shortfall));
-    const cls       = r.shortfall >= 0 ? 'cover' : 'short';
+    const coverAmt = formatMoney(Math.abs(r.shortfall));
+    const cls      = r.shortfall >= 0 ? 'cover' : 'short';
+    const sentence = r.shortfall >= 0 ? `That covers it by ${coverAmt}.` : `That falls short by ${coverAmt}.`;
     summary.innerHTML =
       `Giving up ${formatMoney(r.sacrifice)} over ${vy} years. ` +
       `At ${formatMoney(inputs.realisticExit * 1000)} (${formatPercent(inputs.chance)} odds), ` +
-      `${eq} is worth ${formatMoney(r.stakeRealistic)} risk-adjusted -- ` +
-      `<span class="${cls}">${coverWord} by ${coverAmt}</span>.`;
+      `${eq} is worth ${formatMoney(r.stakeRealistic)} risk-adjusted. ` +
+      `<span class="${cls}">${sentence}</span>`;
   }
 
   renderKeyFigures(r, inputs);
@@ -273,7 +273,7 @@ function renderBreakdown(r, inputs) {
   }
 
   html += `</tbody><tfoot><tr>
-    <td>Total</td><td>${inputs.vestYears}</td><td>--</td>
+    <td>Total</td><td>${inputs.vestYears}</td><td></td>
     <td style="color:var(--red)">${formatMoney(r.sacrifice)}</td>
   </tr></tfoot></table>`;
 
@@ -460,9 +460,11 @@ function renderLadder(inputs, r) {
   }
 
   // Plug row: base needed at current equity
+  const plugBase    = r.baseNeededAtCurrentEquity;
+  const plugGivenUp = isFinite(plugBase) ? (inputs.market - plugBase) * inputs.vestYears : 0;
   html += `<tr class="row-plug">
-    <td>${isFinite(r.baseNeededAtCurrentEquity) ? formatMoney(r.baseNeededAtCurrentEquity) : '--'} needed</td>
-    <td>${formatMoney(r.sacrifice)}</td>
+    <td>${isFinite(plugBase) ? formatMoney(plugBase) : ''} needed</td>
+    <td>${formatMoney(plugGivenUp)}</td>
     <td>${formatPercent(inputs.equity)} (current)</td>
   </tr>`;
 

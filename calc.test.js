@@ -143,6 +143,16 @@ test('schedule: stage base above market rate gives zero sacrifice for that perio
   assert.ok(near(r.sacrifice, 150),               `sacrifice: ${r.sacrifice}`);
 });
 
+test('plug row: (market - baseNeeded) * vestYears = £75k', () => {
+  // baseNeeded = 150 - (0.01 * 30000 * 0.25) / 4 = 131.25; (150-131.25)*4 = 75
+  const r = calculate({
+    market: 150, vestYears: 4, equity: 1, targetExit: 250, realisticExit: 30, chance: 25,
+    schedule: [{ base: 90, startYear: 0 }, { base: 95, startYear: 0.5 }],
+  });
+  const givenUp = (150 - r.baseNeededAtCurrentEquity) * 4;
+  assert.ok(near(givenUp, 75), `expected 75, got ${givenUp}`);
+});
+
 test('schedule: non-increasing start years returns validation error', () => {
   const r = calculate({
     market: 150, vestYears: 4, equity: 1, targetExit: 250, realisticExit: 30, chance: 25,
